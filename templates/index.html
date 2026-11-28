@@ -4,47 +4,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>SmolLM2 AI Chatbot</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
+            padding: 20px;
             font-family: Arial, sans-serif;
             background: #10131c;
             color: white;
         }
 
         .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 20px;
+            width: 100%;
+            max-width: 1000px;
+            margin: 10px auto;
         }
 
         h1 {
             text-align: center;
             color: #60a5fa;
+            margin: 10px 0 25px;
         }
 
         .clear-area {
             text-align: right;
-            margin-bottom: 12px;
+            margin-bottom: 15px;
         }
 
         .chat-box {
             background: #1b2030;
             border-radius: 12px;
-            padding: 20px;
-            min-height: 350px;
-            max-height: 500px;
+            padding: 15px 20px;
+            height: 65vh;
+            min-height: 300px;
             overflow-y: auto;
             margin-bottom: 20px;
         }
 
         .message {
-            margin: 15px 0;
-            padding: 12px;
-            border-radius: 8px;
+            margin: 12px 0;
+            padding: 14px;
+            border-radius: 10px;
+            line-height: 1.5;
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
         .user {
@@ -57,24 +66,35 @@
 
         .input-area {
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
 
         input {
             flex: 1;
-            padding: 14px;
-            border-radius: 8px;
-            border: none;
+            min-width: 0;
+            padding: 15px;
+            border-radius: 9px;
+            border: 2px solid #555;
             font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
         }
 
         button {
-            padding: 14px 22px;
+            padding: 14px 25px;
             background: #2563eb;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            opacity: 0.9;
         }
 
         button:disabled {
@@ -85,126 +105,179 @@
         #clearButton {
             background: #dc2626;
         }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .chat-box {
+                height: 60vh;
+                padding: 10px;
+            }
+
+            .input-area {
+                gap: 7px;
+            }
+
+            button {
+                padding: 12px 15px;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1>SmolLM2 AI Chatbot</h1>
 
-        <!-- Clear Chat button -->
-        <div class="clear-area">
-            <button id="clearButton" onclick="clearChat()">
-                Clear Chat
-            </button>
-        </div>
+<div class="container">
 
-        <div class="chat-box" id="chatBox">
-            <div class="message bot">
-                Hello! I'm SmolLM2. Ask me anything.
-            </div>
-        </div>
+    <h1>SmolLM2 AI Chatbot</h1>
 
-        <div class="input-area">
-            <input
-                type="text"
-                id="messageInput"
-                placeholder="Ask something..."
-            >
+    <div class="clear-area">
+        <button id="clearButton" onclick="clearChat()">
+            Clear Chat
+        </button>
+    </div>
 
-            <button id="sendButton" onclick="sendMessage()">
-                Send
-            </button>
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">
+            Hello! I'm SmolLM2. Ask me anything.
         </div>
     </div>
 
-    <script>
-        async function sendMessage() {
-            const input = document.getElementById("messageInput");
-            const chatBox = document.getElementById("chatBox");
-            const button = document.getElementById("sendButton");
+    <div class="input-area">
+        <input
+            type="text"
+            id="messageInput"
+            placeholder="Ask something..."
+            autocomplete="off"
+        >
 
-            const message = input.value.trim();
+        <button id="sendButton" onclick="sendMessage()">
+            Send
+        </button>
+    </div>
 
-            if (!message) return;
+</div>
 
-            const userDiv = document.createElement("div");
-            userDiv.className = "message user";
-            userDiv.textContent = "You: " + message;
-            chatBox.appendChild(userDiv);
+<script>
+    const input = document.getElementById("messageInput");
+    const chatBox = document.getElementById("chatBox");
+    const sendButton = document.getElementById("sendButton");
+    const clearButton = document.getElementById("clearButton");
 
-            input.value = "";
-            button.disabled = true;
-            button.textContent = "Thinking...";
+    function addMessage(message, type) {
+        const div = document.createElement("div");
 
-            try {
-                const response = await fetch("/chat", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        message: message
-                    })
-                });
+        div.className = "message " + type;
+        div.textContent = message;
 
-                const data = await response.json();
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
 
-                const botDiv = document.createElement("div");
-                botDiv.className = "message bot";
-                botDiv.textContent = data.answer || data.error;
-                chatBox.appendChild(botDiv);
+        return div;
+    }
 
-            } catch (error) {
-                const errorDiv = document.createElement("div");
-                errorDiv.className = "message bot";
-                errorDiv.textContent = "Something went wrong.";
-                chatBox.appendChild(errorDiv);
+    async function sendMessage() {
+        const message = input.value.trim();
+
+        if (!message || sendButton.disabled) {
+            return;
+        }
+
+        addMessage("You: " + message, "user");
+
+        input.value = "";
+        sendButton.disabled = true;
+        sendButton.textContent = "Thinking...";
+
+        const loadingMessage = addMessage(
+            "SmolLM2 is thinking...",
+            "bot"
+        );
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Server error: " + response.status
+                );
             }
 
-            button.disabled = false;
-            button.textContent = "Send";
+            const answer = data.answer || data.response;
+
+            if (!answer) {
+                throw new Error(
+                    "The server did not return an AI response."
+                );
+            }
+
+            loadingMessage.textContent = answer;
+
+        } catch (error) {
+            loadingMessage.textContent =
+                "Error: " + error.message;
+
+            console.error("Chat error:", error);
+
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+            input.focus();
 
             chatBox.scrollTop = chatBox.scrollHeight;
         }
+    }
 
-        async function clearChat() {
-            const clearButton = document.getElementById("clearButton");
-            const chatBox = document.getElementById("chatBox");
+    async function clearChat() {
+        clearButton.disabled = true;
 
-            clearButton.disabled = true;
+        try {
+            const response = await fetch("/clear", {
+                method: "POST"
+            });
 
-            try {
-                const response = await fetch("/clear", {
-                    method: "POST"
-                });
+            const data = await response.json();
 
-                if (!response.ok) {
-                    throw new Error("Failed to clear chat");
-                }
-
-                chatBox.innerHTML = "";
-
-                const welcomeDiv = document.createElement("div");
-                welcomeDiv.className = "message bot";
-                welcomeDiv.textContent =
-                    "Hello! I'm SmolLM2. Ask me anything.";
-
-                chatBox.appendChild(welcomeDiv);
-
-            } catch (error) {
-                alert("Could not clear chat. Please try again.");
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Failed to clear chat."
+                );
             }
 
+            chatBox.innerHTML = "";
+
+            addMessage(
+                "Hello! I'm SmolLM2. Ask me anything.",
+                "bot"
+            );
+
+        } catch (error) {
+            alert("Could not clear chat: " + error.message);
+
+        } finally {
             clearButton.disabled = false;
         }
+    }
 
-        document.getElementById("messageInput")
-            .addEventListener("keydown", function(event) {
-                if (event.key === "Enter") {
-                    sendMessage();
-                }
-            });
-    </script>
+    input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+</script>
+
 </body>
 </html>
