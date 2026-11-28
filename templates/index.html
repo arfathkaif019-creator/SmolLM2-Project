@@ -25,11 +25,18 @@
             color: #60a5fa;
         }
 
+        .clear-area {
+            text-align: right;
+            margin-bottom: 12px;
+        }
+
         .chat-box {
             background: #1b2030;
             border-radius: 12px;
             padding: 20px;
             min-height: 350px;
+            max-height: 500px;
+            overflow-y: auto;
             margin-bottom: 20px;
         }
 
@@ -72,6 +79,11 @@
 
         button:disabled {
             opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #clearButton {
+            background: #dc2626;
         }
     </style>
 </head>
@@ -79,6 +91,13 @@
 <body>
     <div class="container">
         <h1>SmolLM2 AI Chatbot</h1>
+
+        <!-- Clear Chat button -->
+        <div class="clear-area">
+            <button id="clearButton" onclick="clearChat()">
+                Clear Chat
+            </button>
+        </div>
 
         <div class="chat-box" id="chatBox">
             <div class="message bot">
@@ -147,6 +166,37 @@
             button.textContent = "Send";
 
             chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function clearChat() {
+            const clearButton = document.getElementById("clearButton");
+            const chatBox = document.getElementById("chatBox");
+
+            clearButton.disabled = true;
+
+            try {
+                const response = await fetch("/clear", {
+                    method: "POST"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to clear chat");
+                }
+
+                chatBox.innerHTML = "";
+
+                const welcomeDiv = document.createElement("div");
+                welcomeDiv.className = "message bot";
+                welcomeDiv.textContent =
+                    "Hello! I'm SmolLM2. Ask me anything.";
+
+                chatBox.appendChild(welcomeDiv);
+
+            } catch (error) {
+                alert("Could not clear chat. Please try again.");
+            }
+
+            clearButton.disabled = false;
         }
 
         document.getElementById("messageInput")
