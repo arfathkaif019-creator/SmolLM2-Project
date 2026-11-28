@@ -1,41 +1,58 @@
-
 # SmolLM2 AI Chatbot
 
-A local AI chatbot powered by the SmolLM2 language model using Docker Model Runner and Python.
+A local AI chatbot powered by **SmolLM2**, Docker Model Runner, and Flask.
 
-## Model
+## Features
 
-- Model: SmolLM2
-- Model ID: ai/smollm2
-- Runtime: Docker Model Runner
-- Language: Python
+- Chat with SmolLM2 using a web interface
+- Local model inference through Docker Model Runner
+- Flask backend with Python
+- Conversation history stored in browser sessions
+- Simple memory for user facts, such as favorite color
+- Clear Chat button to reset conversation and memory
+- Responsive dark-themed interface
 
-## Requirements
+## Technologies Used
 
-- Python 3
-- Docker Desktop
+- Python
+- Flask
+- HTML
+- CSS
+- JavaScript
 - Docker Model Runner
+- SmolLM2
 
-## Setup
+## How to Run
 
-Pull the model:
+1. Install Docker Desktop and enable Docker Model Runner.
+2. Make sure the SmolLM2 model is available.
+3. Install Flask:
 
-```powershell
-docker model pull ai/smollm2
+   ```bash
+   python -m pip install flask
+   ```
+
+4. Start the chatbot:
+
+   ```bash
+   python web_app.py
+   ```
+
+5. Open your browser at:
+
+   http://127.0.0.1:5000
+
+## Project Structure
+
+```text
+SmolLM2-Project/
+├── app.py
+├── web_app.py
+├── README.md
+└── templates/
+    └── index.html
 ```
 
-Enable the API:
+## Note
 
-```powershell
-docker desktop enable model-runner --tcp 12434
-```
-
-## Run
-
-```powershell
-python app.py
-```
-
-Ask questions in the terminal and receive AI-generated responses.
-
-Type `exit` to stop the chatbot.
+This project runs the language model locally through Docker Model Runner. The chatbot's simple personal-fact memory is stored in the Flask browser session.
