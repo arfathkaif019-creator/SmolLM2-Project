@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmolLM2 AI Chatbot</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #10131c;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #60a5fa;
+        }
+
+        .chat-box {
+            background: #1b2030;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 350px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            background: #2563eb;
+        }
+
+        .bot {
+            background: #30384b;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 14px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>SmolLM2 AI Chatbot</h1>
+
+        <div class="chat-box" id="chatBox">
+            <div class="message bot">
+                Hello! I'm SmolLM2. Ask me anything.
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Ask something..."
+            >
+
+            <button id="sendButton" onclick="sendMessage()">
+                Send
+            </button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("messageInput");
+            const chatBox = document.getElementById("chatBox");
+            const button = document.getElementById("sendButton");
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            const userDiv = document.createElement("div");
+            userDiv.className = "message user";
+            userDiv.textContent = "You: " + message;
+            chatBox.appendChild(userDiv);
+
+            input.value = "";
+            button.disabled = true;
+            button.textContent = "Thinking...";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                const botDiv = document.createElement("div");
+                botDiv.className = "message bot";
+                botDiv.textContent = data.answer || data.error;
+                chatBox.appendChild(botDiv);
+
+            } catch (error) {
+                const errorDiv = document.createElement("div");
+                errorDiv.className = "message bot";
+                errorDiv.textContent = "Something went wrong.";
+                chatBox.appendChild(errorDiv);
+            }
+
+            button.disabled = false;
+            button.textContent = "Send";
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        document.getElementById("messageInput")
+            .addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    sendMessage();
+                }
+            });
+    </script>
+</body>
+</html>
